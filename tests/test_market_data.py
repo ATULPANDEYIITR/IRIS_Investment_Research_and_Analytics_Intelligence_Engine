@@ -48,7 +48,7 @@ def test_market_data_cache_rejects_invalid_limits() -> None:
 
 def test_yahoo_provider_parses_adjusted_close_history(monkeypatch) -> None:
     import sys
-    from datetime import datetime, timezone
+    from datetime import UTC, datetime
     from types import SimpleNamespace
 
     from iris.services.market_data import YahooFinanceProvider
@@ -60,7 +60,7 @@ def test_yahoo_provider_parses_adjusted_close_history(monkeypatch) -> None:
             return self
 
         def items(self):
-            return [(datetime(2026, 12, 23, tzinfo=timezone.utc), 123.456789)]
+            return [(datetime(2026, 12, 23, tzinfo=UTC), 123.456789)]
 
     class FakeFrame:
         empty = False
