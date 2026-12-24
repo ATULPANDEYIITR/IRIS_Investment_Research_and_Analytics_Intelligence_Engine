@@ -17,7 +17,7 @@ class Settings:
     risk_free_rate: float = 0.04
 
     @classmethod
-    def from_env(cls) -> "Settings":
+    def from_env(cls) -> Settings:
         app_env = os.getenv("IRIS_ENV", "development").strip().lower()
         provider = os.getenv("IRIS_DATA_PROVIDER", "demo").strip().lower()
         if app_env not in {"development", "test", "production"}:

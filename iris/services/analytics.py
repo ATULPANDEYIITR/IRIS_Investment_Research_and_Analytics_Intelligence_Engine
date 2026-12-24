@@ -17,7 +17,7 @@ def _valid_prices(prices: Sequence[float]) -> list[float]:
 
 def daily_returns(prices: Sequence[float]) -> list[float]:
     values = _valid_prices(prices)
-    return [current / previous - 1 for previous, current in zip(values, values[1:])]
+    return [current / previous - 1 for previous, current in zip(values, values[1:], strict=False)]
 
 
 def annualized_volatility(prices: Sequence[float]) -> float | None:
@@ -65,7 +65,7 @@ def relative_strength_index(prices: Sequence[float], period: int = 14) -> float 
     values = _valid_prices(prices)
     if period < 2:
         raise ValueError("RSI period must be at least 2")
-    changes = [right - left for left, right in zip(values, values[1:])]
+    changes = [right - left for left, right in zip(values, values[1:], strict=False)]
     if len(changes) < period:
         return None
     initial = changes[:period]
@@ -87,7 +87,9 @@ def moving_average(prices: Sequence[float], period: int) -> float | None:
     return sum(values[-period:]) / period if len(values) >= period else None
 
 
-def calculate_metrics(prices: Sequence[float], risk_free_rate: float = 0.04) -> dict[str, float | int | None]:
+def calculate_metrics(
+    prices: Sequence[float], risk_free_rate: float = 0.04
+) -> dict[str, float | int | None]:
     values = _valid_prices(prices)
     returns = daily_returns(values)
     return {

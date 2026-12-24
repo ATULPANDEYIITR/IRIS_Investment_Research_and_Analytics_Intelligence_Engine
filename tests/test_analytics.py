@@ -3,8 +3,14 @@ import math
 import pytest
 
 from iris.services.analytics import (
-    annualized_volatility, calculate_metrics, compound_annual_growth_rate,
-    daily_returns, maximum_drawdown, moving_average, relative_strength_index, sharpe_ratio,
+    annualized_volatility,
+    calculate_metrics,
+    compound_annual_growth_rate,
+    daily_returns,
+    maximum_drawdown,
+    moving_average,
+    relative_strength_index,
+    sharpe_ratio,
 )
 
 

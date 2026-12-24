@@ -62,7 +62,7 @@ class DemoMarketDataProvider:
                 dates.append(cursor)
             cursor -= timedelta(days=1)
         dates.reverse()
-        return [PricePoint(day.isoformat(), round(price, 2)) for day, price in zip(dates, prices)]
+        return [PricePoint(day.isoformat(), round(price, 2)) for day, price in zip(dates, prices, strict=True)]
 
     def display_name(self, symbol: str) -> str:
         return self._NAMES.get(symbol, f"{symbol} (demo series)")
