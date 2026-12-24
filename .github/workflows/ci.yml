@@ -11,12 +11,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: iris-ci-${github.ref }}
+  group: iris-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
-    name: Python ${matrix.python-version }} · lint and tests
+    name: Python ${{ matrix.python-version }} · lint and tests
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -28,7 +28,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: ${matrix.python-version }}
+          python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - name: Install development dependencies
