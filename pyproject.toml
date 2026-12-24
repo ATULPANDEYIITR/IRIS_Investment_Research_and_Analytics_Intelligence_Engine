@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iris-investment-research"
+version = "1.0.0"
+description = "Investment research and analytics intelligence workspace"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "uvicorn[standard]>=0.34,<1.0",
+    "pydantic>=2.10,<3.0",
+]
+
+[project.optional-dependencies]
+yahoo = ["yfinance>=0.2.66,<2.0"]
+dev = [
+    "pytest>=8.3,<10.0",
+    "httpx>=0.27,<1.0",
+    "ruff>=0.11,<1.0",
+    "pip-audit>=2.9,<3.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["iris*"]
+
+[tool.setuptools.package-data]
+iris = ["web/static/*.html", "web/static/*.css", "web/static/*.js"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

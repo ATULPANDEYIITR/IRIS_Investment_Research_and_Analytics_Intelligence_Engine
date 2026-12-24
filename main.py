@@ -1,9 +1,15 @@
-"""
-IRIS_Investment_Research_and_Analytics_Intelligence_Engine
-"""
+"""IRIS application entry point and backward-compatible launcher."""
 
-def main():
-    print("Project initialized successfully.")
+from iris.api import create_app
+
+app = create_app()
+
+
+def main() -> None:
+    """Run the local ASGI server."""
+    import uvicorn
+
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=False)
 
 
 if __name__ == "__main__":
