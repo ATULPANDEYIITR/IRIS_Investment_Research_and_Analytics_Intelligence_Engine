@@ -38,6 +38,14 @@ def test_sharpe_is_none_for_zero_volatility() -> None:
     assert sharpe_ratio([100, 100, 100, 100]) is None
 
 
+def test_calculate_metrics_handles_empty_history() -> None:
+    metrics = calculate_metrics([])
+    assert metrics["latest_price"] is None
+    assert metrics["period_return"] is None
+    assert metrics["annualized_volatility"] is None
+    assert metrics["observations"] == 0
+
+
 def test_calculate_metrics_handles_short_history() -> None:
     metrics = calculate_metrics([100])
     assert metrics["latest_price"] == 100

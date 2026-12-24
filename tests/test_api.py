@@ -56,12 +56,17 @@ def test_asset_search_is_bounded_and_case_insensitive(client: TestClient) -> Non
     assert response.status_code == 200
     assert response.json()["results"][0]["symbol"] == "AAPL"
     assert client.get("/api/assets/search?q=").status_code == 422
+    assert client.get("/api/assets/search?q=%20%20").status_code == 422
 
 
 def test_research_endpoint_explains_limitations(client: TestClient) -> None:
     body = client.get("/api/research/MSFT").json()
     assert body["research"]["classification"] == "Descriptive research, not investment advice"
     assert len(body["research"]["limitations"]) >= 2
+    short_history = client.get("/api/research/MSFT?period=1mo").json()
+    assert len(short_history["asset"]["history"]) == 22
+    assert short_history["asset"]["metrics"]["observations"] == 22
+    assert client.get("/api/research/MSFT?period=unknown").status_code == 422
 
 
 def test_scenario_endpoint_validates_inputs_and_returns_cases(client: TestClient) -> None:

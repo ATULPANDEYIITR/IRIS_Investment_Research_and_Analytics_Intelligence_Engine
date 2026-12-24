@@ -14,7 +14,12 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from iris.database import Database
 from iris.services.analytics import calculate_metrics, moving_average, relative_strength_index
-from iris.services.market_data import DemoMarketDataProvider, MarketDataService, MarketDataUnavailable, YahooFinanceProvider
+from iris.services.market_data import (
+    DemoMarketDataProvider,
+    MarketDataService,
+    MarketDataUnavailable,
+    YahooFinanceProvider,
+)
 from iris.services.research import build_research_summary
 from iris.services.scenarios import run_scenarios
 from iris.settings import Settings
@@ -135,11 +140,11 @@ def create_app(
         }
 
     @app.get("/", include_in_schema=False)
-    async def home():
+    def home():
         return FileResponse(Path(__file__).parent / "web" / "static" / "index.html")
 
     @app.get("/api/health", tags=["System"])
-    async def health():
+    def health():
         try:
             db.list_watchlist()
             database_status = "ok"
@@ -154,7 +159,7 @@ def create_app(
         }
 
     @app.get("/api/dashboard", tags=["Research"])
-    async def dashboard():
+    def dashboard():
         watchlist = db.list_watchlist()
         items = []
         for item in watchlist:
@@ -184,42 +189,47 @@ def create_app(
         }
 
     @app.get("/api/watchlist", tags=["Watchlist"])
-    async def get_watchlist():
+    def get_watchlist():
         return {"items": db.list_watchlist()}
 
     @app.post("/api/watchlist", status_code=201, tags=["Watchlist"])
-    async def add_watchlist_item(payload: WatchlistCreate):
+    def add_watchlist_item(payload: WatchlistCreate):
         if not db.add_symbol(payload.symbol):
             raise HTTPException(status_code=409, detail="Ticker already exists in the watchlist")
         return {"symbol": payload.symbol, "created": True}
 
     @app.delete("/api/watchlist/{symbol}", tags=["Watchlist"])
-    async def delete_watchlist_item(symbol: Annotated[str, ApiPath(min_length=1, max_length=15)]):
+    def delete_watchlist_item(symbol: Annotated[str, ApiPath(min_length=1, max_length=15)]):
         normalized = normalize_symbol(symbol)
         if not db.remove_symbol(normalized):
             raise HTTPException(status_code=404, detail="Ticker was not found in the watchlist")
         return {"symbol": normalized, "deleted": True}
 
     @app.get("/api/assets/search", tags=["Research"])
-    async def search_assets(q: Annotated[str, Query(min_length=1, max_length=30)]):
+    def search_assets(q: Annotated[str, Query(min_length=1, max_length=30)]):
         term = q.strip().lower()
+        if not term:
+            raise HTTPException(status_code=422, detail="Search query cannot be blank")
         return {"results": [asset for asset in ASSET_UNIVERSE if term in asset["symbol"].lower() or term in asset["name"].lower()]}
 
     @app.get("/api/assets/{symbol}", tags=["Research"])
-    async def asset_detail(
+    def asset_detail(
         symbol: Annotated[str, ApiPath(min_length=1, max_length=15)],
         period: Annotated[str, Query(pattern="^(1mo|3mo|6mo|1y|2y|5y)$")] = "1y",
     ):
         return load_asset(normalize_symbol(symbol), period)
 
     @app.get("/api/research/{symbol}", tags=["Research"])
-    async def research(symbol: Annotated[str, ApiPath(min_length=1, max_length=15)]):
+    def research(
+        symbol: Annotated[str, ApiPath(min_length=1, max_length=15)],
+        period: Annotated[str, Query(pattern="^(1mo|3mo|6mo|1y|2y|5y)$")] = "1y",
+    ):
         normalized = normalize_symbol(symbol)
-        asset = load_asset(normalized)
+        asset = load_asset(normalized, period)
         return {"asset": asset, "research": build_research_summary(normalized, asset["metrics"])}
 
     @app.post("/api/scenarios", tags=["Risk Lab"])
-    async def scenarios(payload: ScenarioRequest):
+    def scenarios(payload: ScenarioRequest):
         return run_scenarios(**payload.model_dump())
 
     static_dir = Path(__file__).parent / "web" / "static"

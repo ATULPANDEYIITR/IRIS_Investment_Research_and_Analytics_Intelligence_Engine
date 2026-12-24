@@ -110,7 +110,7 @@ Yahoo Finance may change availability or response formats. IRIS returns a 503 wi
 | DELETE | /api/watchlist/{symbol} | Remove a tracked ticker. |
 | GET | /api/assets/search?q=apple | Search the built-in asset directory. |
 | GET | /api/assets/{symbol}?period=1y | Price history and quantitative metrics. Periods: 1mo, 3mo, 6mo, 1y, 2y, 5y. |
-| GET | /api/research/{symbol} | Asset metrics plus rule-based research observations. |
+| GET | /api/research/{symbol}?period=1y | Asset metrics plus rule-based observations for the selected history window. |
 | POST | /api/scenarios | Run a validated deterministic contribution scenario. |
 
 Scenario request example:
